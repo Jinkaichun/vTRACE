@@ -42,17 +42,15 @@ Also download the entire `saprot_model` folder and the `foldseek` executable, an
 
 These files are only required for `0_AI_phenotype_inference.ipynb`. This notebook may be skipped because the precomputed phenotype results used in the downstream analyses are provided separately.
 
-### File required for downstream analyses
+### Files required for downstream analyses
 
-Download:
+Download the complete `data` directory from the Hugging Face repository and place it in the project root, alongside the `notebook` and `output` directories. The downstream notebooks expect the inputs under `./data/`.
 
-* `filtered_mutant_ad_mix.parquet`
-* `filtered_mutant_counts_whole_world_mix.parquet`
+The `data/retorspective_mutants_data/` directory contains the EvoRBD-predicted antigenic distance matrix for 4,188 unique RBD mutants, the annotated antigenic data (`adata`) with sequence metadata and cluster assignments, and mutant counts by date. These data support the cluster-level analyses in notebooks 1 and 2.
 
-and place them in: `./data/`  
+The `data/prospective_mutants_data/` directory contains the EvoRBD-predicted antigenic distance matrix, Canada mutant counts, and sequence metadata for 7,021 prospectively selected unique RBD mutants. These data are used by the sequence-level fitness model in notebook 3 and antigenic-velocity analyses in notebook 4.
 
-`filtered_mutant_ad_mix.parquet` contains the precomputed pairwise antigenic distances, while `filtered_mutant_counts_whole_world_mix.parquet` contains the daily counts of RBD mutants used in the downstream analyses.
-
+The `data/surveilance_data/` directory contains population and vaccination data, together with the incidence proxy constructed using Ginpipe.
 
 ## Contents
 
@@ -62,18 +60,20 @@ Predicts ACE2-binding affinity and pairwise antigenic distances from RBD sequenc
 
 This notebook requires the model weights and supporting files described above. It can be skipped when running the downstream analyses because precomputed results for the real-world RBD sequences are provided.
 
-### `1_antigenic_cluster.ipynb`
+### `1_Antigenic_cluster.ipynb`
 
-Shows the precomputed global antigenic map and antigenic clusters built from EvoRBD-predicted pairwise antigenic distances between real-world SARS-CoV-2 sequences. It also computes cluster-to-cluster antigenic distances, average ACE2-binding per cluster, and temporal trends in antigenic distance and ACE2-binding. In addition, it prepares cluster-level frequency trajectories for downstream fitness modeling.
+Loads the retrospectively selected mutant data and constructs the antigenic map and cluster summaries. It calculates cluster-to-cluster antigenic distances and average ACE2-binding affinity, plots their temporal trends, and prepares Canada cluster-frequency trajectories for the cluster-level fitness model.
 
 ### `2_cluster_level_fitness_model.ipynb`
 
-Builds a dynamic fitness model at the antigenic-cluster level. Using antigenic cluster frequencies, cluster-level antigenic distances, ACE2-binding estimates, case proxies, and vaccination data, it reconstructs infection- and vaccine-derived immune pressure, fits the fitness model, and compares predicted versus empirical cluster fitness in training and test periods.
+Builds and evaluates a dynamic fitness model at the antigenic-cluster level for Canada. It combines cluster frequencies, antigenic distances, ACE2-binding estimates, incidence proxies, and vaccination data to calculate infection- and vaccine-derived immune pressure, fit the model, and compare predicted with empirical fitness. It also writes `output/model_data.pkl`, which provides shared Canada inputs to the sequence-level analyses.
 
-### `3_sequence_level_fitness_antigenic_velocity.ipynb`
+### `3.1_sequence_boostrap.ipynb` and `3.2_seq_fitness_model.ipynb`
 
-Extends the analysis from clusters to individual sequences. Using sequence-level antigenic distances, sequence frequency trajectories, and fitted immune-selection parameters from the cluster-level model, it computes sequence-level fitness and compares predicted and observed short-term spread. It then uses sequence-level fitness to predict evolutionary trajectories in antigenic space by first constructing local antigenic spaces and then deriving antigenic velocity to quantify both the speed and direction of population movement in antigenic space, thereby identifying periods of drift versus rapid adaptive change.
+Notebook 3.1 aggregates prospectively selected Canada mutant counts by the shared observation dates and generates sequence-frequency bootstrap replicates. Notebook 3.2 uses these replicates, sequence-level antigenic distances, and the shared model inputs to fit sequence-level fitness trajectories and evaluate frozen-time predictions. Their main outputs include `output/seq_x_boot.npy`, `output/f_pre_boot.npy`, and `output/s_boot_traj.npy`.
 
-### `4_sensitivity_analysis.ipynb`
+### `4_antigenic_velocity_vaccine.ipynb`
 
-Performs robustness analyses for the antigenic-velocity framework. By perturbing key model parameters, it recalculates sequence-level fitness and antigenic velocity and evaluates whether the main conclusions on pulsed antigenic evolution and directional predictability remain stable.
+Uses sequence frequencies, sequence-level fitness, and prospective antigenic distances to calculate antigenic velocity, classify drift and adaptive phases, and evaluate vaccine candidates. It also generates local and global antigenic-space visualizations and vaccine-coverage summaries.
+
+Run the downstream notebooks in order: notebook 1, notebook 2, notebook 3.1, notebook 3.2, and notebook 4. Run them from the `notebook/` directory so their relative input and output paths resolve correctly. Generated tables, arrays, model data, and figures are written to `output/`.
