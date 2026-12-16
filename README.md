@@ -44,7 +44,7 @@ These files are only required for `0_AI_phenotype_inference.ipynb`. This noteboo
 
 ### Files required for downstream analyses
 
-Download the complete `data` directory from the Hugging Face repository and place it in the project root, alongside the `notebook` and `output` directories. The downstream notebooks expect the inputs under `./data/`.
+Download the complete `data` directory from the Hugging Face repository and place it in the project root, alongside the `notebook` directory. The downstream notebooks expect the inputs under `./data/`.
 
 The `data/retorspective_mutants_data/` directory contains the EvoRBD-predicted antigenic distance matrix for 4,188 unique RBD mutants, the annotated antigenic data (`adata`) with sequence metadata and cluster assignments, and mutant counts by date. These data support the cluster-level analyses in notebooks 1 and 2.
 
@@ -52,7 +52,7 @@ The `data/prospective_mutants_data/` directory contains the EvoRBD-predicted ant
 
 The `data/surveilance_data/` directory contains population and vaccination data, together with the incidence proxy constructed using Ginpipe.
 
-## Contents
+## Notebooks
 
 ### `0_AI_phenotype_inference.ipynb`
 
@@ -74,6 +74,6 @@ Notebook 3.1 aggregates prospectively selected Canada mutant counts by the share
 
 ### `4_antigenic_velocity_vaccine.ipynb`
 
-Uses sequence frequencies, sequence-level fitness, and prospective antigenic distances to calculate antigenic velocity, classify drift and adaptive phases, and evaluate vaccine candidates. It also generates local and global antigenic-space visualizations and vaccine-coverage summaries.
+Uses sequence frequencies, sequence-level fitness, and prospective antigenic distances to calculate antigenic velocity, classify drift and adaptive phases, and evaluate vaccine candidates. It also generates local and global antigenic-space visualizations.
 
 Run the downstream notebooks in order: notebook 1, notebook 2, notebook 3.1, notebook 3.2, and notebook 4. Run them from the `notebook/` directory so their relative input and output paths resolve correctly. Generated tables, arrays, model data, and figures are written to `output/`.
